@@ -120,3 +120,75 @@
   background-color: var(--base-dark);
   border-color: var(--base-dark);
 }
+
+/* ---- Dark forms (.form--dark): light text on dark fields ------------------
+   Colours a site sets on its own form class still win: these selectors are
+   kept no stronger than ACSS's were, and this file loads first. */
+.form--dark form[data-wsf-style-id] {
+  --wsf-field-border: var(--border-width) solid var(--neutral-light);
+  --wsf-field-border-color-hover: var(--neutral-semi-dark);
+  --wsf-field-color-hover: var(--neutral-ultra-light);
+  --wsf-field-color-focus: var(--neutral-ultra-light);
+  --wsf-field-color-placeholder: color-mix(in oklch, var(--neutral-ultra-light) 50%, transparent);
+  --wsf-field-color-placeholder-hover: var(--neutral-ultra-light);
+  --wsf-field-color-background-hover: var(--neutral-dark);
+  --wsf-field-color-background-focus: var(--neutral-dark);
+  --wsf-field-radio-color-background: transparent;
+  --wsf-field-checkbox-checked-color-background: var(--accent);
+  --wsf-field-checkbox-checked-switch-color-background: var(--accent);
+  --wsf-field-radio-checked-color: var(--accent);
+  --wsf-field-radio-checked-switch-color-background: var(--accent);
+}
+.form--dark .wsf-form .wsf-grid { margin-inline: -1rem; }
+.form--dark .wsf-form .wsf-tile { padding-inline: 1rem; }
+.form--dark .wsf-form .wsf-field-wrapper { margin-block-end: 1.3125rem; }
+.form--dark .wsf-form .wsf-label {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--neutral-ultra-light);
+  margin-block-end: 0.5rem;
+}
+.form--dark .wsf-form :is(input[type="checkbox"], input[type="radio"]) + .wsf-label { line-height: 1.4; margin-block-end: 0; }
+.form--dark .wsf-form legend {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--neutral-ultra-light);
+}
+.form--dark .wsf-form .wsf-help { font-size: 1rem; line-height: 1.4; color: var(--neutral-light); }
+.form--dark .wsf-form :is(input, select, textarea).wsf-field:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"])) {
+  font-size: var(--text-m);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--neutral-ultra-light);
+  background-color: var(--neutral-dark);
+  border: var(--border-width) solid var(--neutral-semi-dark);
+  border-radius: var(--radius);
+  padding: 0.5em 1em;
+  height: var(--wsf-field-height);
+}
+.form--dark .wsf-form textarea.wsf-field { line-height: 1.4; height: auto; min-height: var(--wsf-field-height); }
+.form--dark .wsf-form .wsf-text-danger { color: inherit; }
+.form--dark .wsf-form .wsf-invalid-feedback {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--danger-semi-light);
+  margin-block-start: 0.3125rem;
+}
+.form--dark .wsf-form .wsf-button {
+  font-size: var(--text-m);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--accent-text);
+  background-color: var(--accent);
+  border: var(--btn-border-width) solid var(--accent);
+  border-radius: var(--btn-radius);
+  padding: 0.75em 1.5em;
+  min-height: var(--wsf-field-height);
+}
+.form--dark .wsf-form .wsf-button:hover {
+  color: var(--accent-text);
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}

@@ -15,12 +15,15 @@
     --fr-hero-padding: var(--section-space-xl);
   }
 
+  /* ACSS cleared the 0.5px letter spacing Bricks puts on buttons */
+  [class*="btn--"] { letter-spacing: var(--btn-letter-spacing, normal); }
+
   /* Button colour variants (ACSS names) */
   .btn--accent {
     --btn-background: var(--accent);
     --btn-background-hover: var(--accent-hover);
-    --btn-text-color: var(--accent-ultra-light);
-    --btn-text-color-hover: var(--accent-ultra-light);
+    --btn-text-color: var(--accent-text);
+    --btn-text-color-hover: var(--accent-text);
     --btn-border-color: var(--accent);
     --btn-border-color-hover: var(--accent-hover);
   }
