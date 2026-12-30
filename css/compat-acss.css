@@ -15,6 +15,10 @@
     --fr-hero-padding: var(--section-space-xl);
   }
 
+  /* Set the width, not the maximum, so a container given its own width (such
+     as 100%) can still be wider than the content, as it was under ACSS */
+  :where(.brxe-container) { inline-size: var(--content-width); max-inline-size: 100%; }
+
   /* ACSS cleared the 0.5px letter spacing Bricks puts on buttons */
   [class*="btn--"] { letter-spacing: var(--btn-letter-spacing, normal); }
 
