@@ -1,5 +1,5 @@
 /* =========================================================================
-   Trackside Framework — compat-acss.css — v0.3.0
+   Trackside Framework — compat-acss.css — v0.3.1
    ONLY for sites migrating off ACSS 3 / Frames. New builds don't load it.
    Covers the ACSS and Frames names the audit found in use. Grow this file
    per site audit; anything not listed here was not in use.
@@ -110,5 +110,15 @@
   }
 
   /* Frames lede paragraph */
-  :where(.fr-lede) { font-size: var(--text-l); }
+  .fr-lede { max-inline-size: 60ch; }
 }
+
+/* WS Form light forms, as ACSS had them. Not in a layer, because WS Form's own CSS isn't. */
+.form--light .wsf-form .wsf-help {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--neutral-semi-dark);
+  margin-block-start: 0.5em;
+}
+.form--light .wsf-form .wsf-required-wrapper .wsf-text-danger { color: inherit; }
+.form--light .wsf-form :is(input[type="checkbox"], input[type="radio"]).wsf-field + label.wsf-label { line-height: 1.4; }

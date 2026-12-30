@@ -1,5 +1,5 @@
 /* =========================================================================
-   Trackside Framework — adapter-wsform.css — v0.3.0
+   Trackside Framework — adapter-wsform.css — v0.3.1
    WS Form styling. Apply .form--light (or .form--dark) on the wrapper.
 
    NOT in a cascade layer, on purpose: WS Form's own CSS is unlayered, and

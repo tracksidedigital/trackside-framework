@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Trackside Framework
  * Description: Trackside's CSS framework. Replaces Automatic.css and Frames. Set each site's colours, type and spacing under Settings > Trackside Framework.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Update URI: https://github.com/tracksidedigital/trackside-framework
  * Requires at least: 6.4
  * Requires PHP: 7.4
@@ -32,7 +32,7 @@ if ( function_exists( 'tf_enqueue_framework' ) ) {
 
 final class Trackside_Framework {
 
-	const VERSION = '0.3.0';
+	const VERSION = '0.3.1';
 	const OPTION  = 'trackside_framework';
 	const PAGE    = 'trackside-framework';
 
