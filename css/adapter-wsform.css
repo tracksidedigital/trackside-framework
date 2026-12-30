@@ -1,0 +1,122 @@
+/* =========================================================================
+   Trackside Framework — adapter-wsform.css — v0.3.0
+   WS Form styling. Apply .form--light (or .form--dark) on the wrapper.
+
+   NOT in a cascade layer, on purpose: WS Form's own CSS is unlayered, and
+   unlayered always beats layered, so these rules have to be unlayered (with
+   enough specificity) to win. Values reproduce what ACSS 3 produced on
+   tracksidedigital.uk (measured on the live contact form, 5 Dec 2026), with
+   the empty "primary" slots fixed to --base.
+   ========================================================================= */
+
+:is(.form--light, .form--dark) form[data-wsf-style-id] {
+  --wsf-form-transition: var(--transition);
+  --wsf-field-height: 3.125rem;
+  --wsf-field-radio-size: calc(var(--text-s) * 1.4);
+}
+
+.form--light form[data-wsf-style-id] {
+  --wsf-field-border: var(--border-width) solid var(--neutral);
+  --wsf-field-border-color-hover: var(--neutral-light);
+  --wsf-field-color-hover: var(--neutral-dark);
+  --wsf-field-color-focus: var(--neutral-dark);
+  --wsf-field-color-placeholder: color-mix(in oklch, var(--neutral-dark) 50%, transparent);
+  --wsf-field-color-placeholder-hover: var(--neutral-dark);
+  --wsf-field-color-background-hover: var(--white);
+  --wsf-field-color-background-focus: var(--white);
+  --wsf-field-radio-color-background: transparent;
+
+  /* Were empty under ACSS (primary not enabled): now brand base */
+  --wsf-field-checkbox-checked-color-background: var(--base);
+  --wsf-field-checkbox-checked-switch-color-background: var(--base);
+  --wsf-field-radio-checked-color: var(--base);
+  --wsf-field-radio-checked-switch-color-background: var(--base);
+
+  --wsf-field-button-primary-color: var(--secondary-ultra-light);
+  --wsf-field-button-primary-color-hover: var(--white);
+  --wsf-field-button-primary-color-background-hover: var(--base-dark);
+  --wsf-field-button-primary-border-color-hover: var(--base-dark);
+
+  --wsf-field-button-secondary-color: var(--neutral-ultra-dark);
+  --wsf-field-button-secondary-color-hover: var(--neutral-ultra-dark);
+  --wsf-field-button-secondary-color-background: var(--neutral-light);
+  --wsf-field-button-secondary-color-background-hover: var(--neutral-ultra-light);
+  --wsf-field-button-secondary-border-color: var(--neutral-light);
+  --wsf-field-button-secondary-border-color-hover: var(--neutral-ultra-light);
+
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+
+/* Layout: 1rem gutters between columns, consistent row spacing */
+.form--light .wsf-form .wsf-grid { margin-inline: -1rem; }
+.form--light .wsf-form .wsf-tile { padding-inline: 1rem; }
+.form--light .wsf-form .wsf-field-wrapper { margin-block-end: 1.3125rem; }
+
+/* Labels */
+.form--light .wsf-form .wsf-label {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--neutral-dark);
+  margin: 0 0 0.5rem;
+}
+.form--light .wsf-form legend {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--neutral-dark);
+}
+
+/* Text inputs, selects, textareas */
+.form--light .wsf-form :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"]), select, textarea).wsf-field {
+  font-size: var(--text-m);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--neutral-dark);
+  background-color: var(--white);
+  border: var(--border-width) solid var(--neutral-light);
+  border-radius: var(--radius);
+  padding: 0.5em 1em;
+  height: var(--wsf-field-height);
+}
+.form--light .wsf-form select.wsf-field { color: color-mix(in oklch, var(--neutral-dark) 50%, transparent); }
+.form--light .wsf-form select.wsf-field:has(option:checked:not([value=""])) { color: var(--neutral-dark); }
+.form--light .wsf-form textarea.wsf-field {
+  line-height: 1.4;
+  height: auto;
+  min-height: var(--wsf-field-height);
+}
+.form--light .wsf-form .wsf-field::placeholder { color: var(--neutral-dark); }
+
+/* Checkboxes */
+.form--light .wsf-form input[type="checkbox"].wsf-field {
+  border: var(--border-width) solid var(--neutral);
+  border-radius: 0.25rem;
+}
+
+/* Validation message */
+.form--light .wsf-form .wsf-invalid-feedback {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--danger);
+  margin-block-start: 0.3125rem;
+}
+
+/* Submit button */
+.form--light .wsf-form .wsf-button[type="submit"] {
+  font-size: var(--text-m);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--secondary-ultra-light);
+  background-color: var(--base);
+  border: var(--btn-border-width) solid var(--base);
+  border-radius: var(--radius);
+  padding: 0.75em 1.5em;
+  min-height: var(--wsf-field-height);
+}
+.form--light .wsf-form .wsf-button[type="submit"]:hover {
+  color: var(--white);
+  background-color: var(--base-dark);
+  border-color: var(--base-dark);
+}

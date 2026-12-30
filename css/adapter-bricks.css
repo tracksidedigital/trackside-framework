@@ -1,0 +1,60 @@
+/* =========================================================================
+   Trackside Framework — adapter-bricks.css — v0.3.0
+   Only for Bricks sites. LOAD THIS FIRST (before core.css).
+   Delete this file if a site leaves Bricks; core.css keeps working.
+   ========================================================================= */
+
+/* Layer order. Bricks puts its reset and element base styles in a layer
+   called "bricks". Declaring it first here makes the framework rank ABOVE
+   Bricks' base styles (as ACSS did) but BELOW everything you write in the
+   builder (element and global-class CSS is unlayered, so it always wins). */
+@layer bricks, tf;
+
+/* Bricks sets html { font-size: 62.5% } in its own layer. Our 100% in
+   tf.defaults already beats it via layer order; this unlayered rule is a
+   belt-and-braces guard, because if this ever fails every rem on the site
+   shrinks to 62.5%. */
+html { font-size: var(--root-font-size, 100%); }
+
+@layer tf.defaults {
+  /* Auto container gap: sections stack their children with --container-gap */
+  :where(.brxe-section, section):where(:not(.bricks-shape-divider)) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--container-gap);
+  }
+
+  /* Auto content gap: containers, blocks and divs space their children */
+  :where(.brxe-section, section) > :where(div:not(.bricks-shape-divider)),
+  :where(.brxe-container) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--content-gap);
+  }
+  :where(.brxe-block, .brxe-div) { gap: var(--content-gap); }
+
+  /* Content width for Bricks containers (sections already carry the gutter).
+     VERIFY on staging: Bricks theme styles may set this too. */
+  :where(.brxe-container) { inline-size: 100%; max-inline-size: var(--content-width); }
+
+  /* Rich text: Bricks Rich Text and Post Content behave like .flow */
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > * + * { margin-block: var(--flow-spacing) 0; }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > * + p { margin-block: var(--paragraph-spacing) 0; }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > * + :where(h1, h2, h3, h4, h5, h6) { margin-block: var(--heading-spacing) 0; }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > :is(* + ul, * + ol) { margin-block: var(--list-spacing); }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > :is(ul, ol) { padding-inline-start: var(--list-indent-spacing); }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > :is(ul, ol) * + li { margin-block: var(--list-item-spacing) 0; }
+  :is(.brxe-text, .brxe-post-content:not([data-source="bricks"])) > :is(ul, ol) :is(ul, ol) {
+    margin-block: var(--list-item-spacing);
+    padding-inline-start: var(--nested-list-indent-spacing);
+  }
+
+  /* Keyboard focus inside the Bricks front end */
+  body.bricks-is-frontend :focus { outline: none; }
+  body.bricks-is-frontend :focus-visible {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+}

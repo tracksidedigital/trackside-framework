@@ -1,0 +1,733 @@
+/* =========================================================================
+   Trackside Framework (TF) — core.css — v0.3.0
+   Builder-agnostic. No WordPress, Bricks or plugin references.
+   Load order: [adapter-bricks.css] -> core.css -> [compat-acss.css]
+               -> [adapter-wsform.css] -> site.css (per-site config)
+   Everything lives in cascade layers, so any unlayered CSS you write
+   (page/element/class CSS) always wins without !important.
+   ========================================================================= */
+
+@layer tf.config, tf.tokens, tf.defaults, tf.patterns, tf.compat, tf.site;
+
+/* -------------------------------------------------------------------------
+   1. CONFIG — the only values a site should need to change.
+      Set them in WordPress under Settings > Trackside Framework (written to
+      layer tf.site, which beats everything here).
+      Sizes are unitless rem numbers so the maths works in plain CSS.
+      (24px = 1.5, 30px = 1.875, 16px = 1, 18px = 1.125)
+   ------------------------------------------------------------------------- */
+@layer tf.config {
+  :root {
+    /* Fluid range: tokens scale between these viewport widths */
+    --tf-vp-min: 22.5; /* 360px */
+    --tf-vp-max: 85.375; /* 1366px */
+
+    /* Layout */
+    --root-font-size: 100%;
+    --content-width: 85.375rem; /* 1366px */
+    --tf-gutter-min: 1.25; /* 20px */
+    --tf-gutter-max: 3.75; /* 60px */
+
+    /* Spacing scale (mobile / desktop) */
+    --tf-space-min: 1.5; /* 24px */
+    --tf-space-max: 1.875; /* 30px */
+    --tf-space-ratio-min: 1.333;
+    --tf-space-ratio-max: 1.5;
+    --tf-section-mult-min: 2;
+    --tf-section-mult-max: 3;
+
+    /* Text scale (mobile / desktop) */
+    --tf-text-min: 1; /* 16px */
+    --tf-text-max: 1.125; /* 18px */
+    --tf-text-ratio-min: 1.2;
+    --tf-text-ratio-max: 1.333;
+    /* Small sizes are set directly (scaling down gets too small too fast) */
+    --tf-text-s-min: 0.875; --tf-text-s-max: 0.9375; /* 14 > 15px */
+    --tf-text-xs-min: 0.8125; --tf-text-xs-max: 0.875; /* 13 > 14px */
+
+    /* Heading scale: base = h4, h3..h1 scale up, h5/h6 set directly */
+    --tf-heading-min: 1.125; /* 18px */
+    --tf-heading-max: 1.25; /* 20px */
+    --tf-heading-ratio-min: 1.2;
+    --tf-heading-ratio-max: 1.333;
+
+    /* Type */
+    --text-font-family: system-ui, sans-serif;
+    --heading-font-family: var(--text-font-family);
+    --heading-font-weight: 700;
+    --text-line-height: calc(0.375rem + 2ex); /* was calc(6px + 2ex) */
+    --heading-line-height: calc(0.25rem + 2ex); /* was calc(4px + 2ex) */
+
+    /* Brand colours: hex in, everything else generated in OKLCH */
+    --base: #222222;
+    --primary: var(--base);
+    --secondary: #555555;
+    --tertiary: var(--secondary);
+    --accent: var(--primary);
+    --neutral: #000000;
+    --success: #1b7a43;
+    --warning: #9a5b00;
+    --danger: #c62a3b;
+    --info: #1f5fbf;
+    --white: #ffffff;
+    --black: #000000;
+
+    /* Shape */
+    --radius: 0.3125rem; /* 5px */
+    --focus-width: 0.125rem; /* 2px */
+    --focus-offset: 0.125rem;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   2. TOKENS — generated from config. Don't edit per site.
+   ------------------------------------------------------------------------- */
+@layer tf.tokens {
+  :root {
+    /* 0 at --tf-vp-min, 1rem at --tf-vp-max. Multiply by a unitless delta. */
+    --tf-fluid: calc((100vw - var(--tf-vp-min) * 1rem) / (var(--tf-vp-max) - var(--tf-vp-min)));
+
+    /* ---- Spacing: min/max per step ---- */
+    --tf-s-m-a: var(--tf-space-min);
+    --tf-s-m-b: var(--tf-space-max);
+    --tf-s-l-a: calc(var(--tf-s-m-a) * var(--tf-space-ratio-min));
+    --tf-s-l-b: calc(var(--tf-s-m-b) * var(--tf-space-ratio-max));
+    --tf-s-xl-a: calc(var(--tf-s-l-a) * var(--tf-space-ratio-min));
+    --tf-s-xl-b: calc(var(--tf-s-l-b) * var(--tf-space-ratio-max));
+    --tf-s-xxl-a: calc(var(--tf-s-xl-a) * var(--tf-space-ratio-min));
+    --tf-s-xxl-b: calc(var(--tf-s-xl-b) * var(--tf-space-ratio-max));
+    --tf-s-s-a: calc(var(--tf-s-m-a) / var(--tf-space-ratio-min));
+    --tf-s-s-b: calc(var(--tf-s-m-b) / var(--tf-space-ratio-max));
+    --tf-s-xs-a: calc(var(--tf-s-s-a) / var(--tf-space-ratio-min));
+    --tf-s-xs-b: calc(var(--tf-s-s-b) / var(--tf-space-ratio-max));
+
+    --space-xs: clamp(calc(var(--tf-s-xs-a) * 1rem), calc(var(--tf-s-xs-a) * 1rem + (var(--tf-s-xs-b) - var(--tf-s-xs-a)) * var(--tf-fluid)), calc(var(--tf-s-xs-b) * 1rem));
+    --space-s: clamp(calc(var(--tf-s-s-a) * 1rem), calc(var(--tf-s-s-a) * 1rem + (var(--tf-s-s-b) - var(--tf-s-s-a)) * var(--tf-fluid)), calc(var(--tf-s-s-b) * 1rem));
+    --space-m: clamp(calc(var(--tf-s-m-a) * 1rem), calc(var(--tf-s-m-a) * 1rem + (var(--tf-s-m-b) - var(--tf-s-m-a)) * var(--tf-fluid)), calc(var(--tf-s-m-b) * 1rem));
+    --space-l: clamp(calc(var(--tf-s-l-a) * 1rem), calc(var(--tf-s-l-a) * 1rem + (var(--tf-s-l-b) - var(--tf-s-l-a)) * var(--tf-fluid)), calc(var(--tf-s-l-b) * 1rem));
+    --space-xl: clamp(calc(var(--tf-s-xl-a) * 1rem), calc(var(--tf-s-xl-a) * 1rem + (var(--tf-s-xl-b) - var(--tf-s-xl-a)) * var(--tf-fluid)), calc(var(--tf-s-xl-b) * 1rem));
+    --space-xxl: clamp(calc(var(--tf-s-xxl-a) * 1rem), calc(var(--tf-s-xxl-a) * 1rem + (var(--tf-s-xxl-b) - var(--tf-s-xxl-a)) * var(--tf-fluid)), calc(var(--tf-s-xxl-b) * 1rem));
+
+    /* ---- Section spacing: space-m x multiplier, then the same ratios ---- */
+    --tf-ss-m-a: calc(var(--tf-space-min) * var(--tf-section-mult-min));
+    --tf-ss-m-b: calc(var(--tf-space-max) * var(--tf-section-mult-max));
+    --tf-ss-l-a: calc(var(--tf-ss-m-a) * var(--tf-space-ratio-min));
+    --tf-ss-l-b: calc(var(--tf-ss-m-b) * var(--tf-space-ratio-max));
+    --tf-ss-xl-a: calc(var(--tf-ss-l-a) * var(--tf-space-ratio-min));
+    --tf-ss-xl-b: calc(var(--tf-ss-l-b) * var(--tf-space-ratio-max));
+    --tf-ss-xxl-a: calc(var(--tf-ss-xl-a) * var(--tf-space-ratio-min));
+    --tf-ss-xxl-b: calc(var(--tf-ss-xl-b) * var(--tf-space-ratio-max));
+    --tf-ss-s-a: calc(var(--tf-ss-m-a) / var(--tf-space-ratio-min));
+    --tf-ss-s-b: calc(var(--tf-ss-m-b) / var(--tf-space-ratio-max));
+    --tf-ss-xs-a: calc(var(--tf-ss-s-a) / var(--tf-space-ratio-min));
+    --tf-ss-xs-b: calc(var(--tf-ss-s-b) / var(--tf-space-ratio-max));
+
+    --section-space-xs: clamp(calc(var(--tf-ss-xs-a) * 1rem), calc(var(--tf-ss-xs-a) * 1rem + (var(--tf-ss-xs-b) - var(--tf-ss-xs-a)) * var(--tf-fluid)), calc(var(--tf-ss-xs-b) * 1rem));
+    --section-space-s: clamp(calc(var(--tf-ss-s-a) * 1rem), calc(var(--tf-ss-s-a) * 1rem + (var(--tf-ss-s-b) - var(--tf-ss-s-a)) * var(--tf-fluid)), calc(var(--tf-ss-s-b) * 1rem));
+    --section-space-m: clamp(calc(var(--tf-ss-m-a) * 1rem), calc(var(--tf-ss-m-a) * 1rem + (var(--tf-ss-m-b) - var(--tf-ss-m-a)) * var(--tf-fluid)), calc(var(--tf-ss-m-b) * 1rem));
+    --section-space-l: clamp(calc(var(--tf-ss-l-a) * 1rem), calc(var(--tf-ss-l-a) * 1rem + (var(--tf-ss-l-b) - var(--tf-ss-l-a)) * var(--tf-fluid)), calc(var(--tf-ss-l-b) * 1rem));
+    --section-space-xl: clamp(calc(var(--tf-ss-xl-a) * 1rem), calc(var(--tf-ss-xl-a) * 1rem + (var(--tf-ss-xl-b) - var(--tf-ss-xl-a)) * var(--tf-fluid)), calc(var(--tf-ss-xl-b) * 1rem));
+    --section-space-xxl: clamp(calc(var(--tf-ss-xxl-a) * 1rem), calc(var(--tf-ss-xxl-a) * 1rem + (var(--tf-ss-xxl-b) - var(--tf-ss-xxl-a)) * var(--tf-fluid)), calc(var(--tf-ss-xxl-b) * 1rem));
+
+    /* ---- Text ---- */
+    --tf-t-m-a: var(--tf-text-min);
+    --tf-t-m-b: var(--tf-text-max);
+    --tf-t-l-a: calc(var(--tf-t-m-a) * var(--tf-text-ratio-min));
+    --tf-t-l-b: calc(var(--tf-t-m-b) * var(--tf-text-ratio-max));
+    --tf-t-xl-a: calc(var(--tf-t-l-a) * var(--tf-text-ratio-min));
+    --tf-t-xl-b: calc(var(--tf-t-l-b) * var(--tf-text-ratio-max));
+    --tf-t-xxl-a: calc(var(--tf-t-xl-a) * var(--tf-text-ratio-min));
+    --tf-t-xxl-b: calc(var(--tf-t-xl-b) * var(--tf-text-ratio-max));
+
+    --text-xs: clamp(calc(var(--tf-text-xs-min) * 1rem), calc(var(--tf-text-xs-min) * 1rem + (var(--tf-text-xs-max) - var(--tf-text-xs-min)) * var(--tf-fluid)), calc(var(--tf-text-xs-max) * 1rem));
+    --text-s: clamp(calc(var(--tf-text-s-min) * 1rem), calc(var(--tf-text-s-min) * 1rem + (var(--tf-text-s-max) - var(--tf-text-s-min)) * var(--tf-fluid)), calc(var(--tf-text-s-max) * 1rem));
+    --text-m: clamp(calc(var(--tf-t-m-a) * 1rem), calc(var(--tf-t-m-a) * 1rem + (var(--tf-t-m-b) - var(--tf-t-m-a)) * var(--tf-fluid)), calc(var(--tf-t-m-b) * 1rem));
+    --text-l: clamp(calc(var(--tf-t-l-a) * 1rem), calc(var(--tf-t-l-a) * 1rem + (var(--tf-t-l-b) - var(--tf-t-l-a)) * var(--tf-fluid)), calc(var(--tf-t-l-b) * 1rem));
+    --text-xl: clamp(calc(var(--tf-t-xl-a) * 1rem), calc(var(--tf-t-xl-a) * 1rem + (var(--tf-t-xl-b) - var(--tf-t-xl-a)) * var(--tf-fluid)), calc(var(--tf-t-xl-b) * 1rem));
+    --text-xxl: clamp(calc(var(--tf-t-xxl-a) * 1rem), calc(var(--tf-t-xxl-a) * 1rem + (var(--tf-t-xxl-b) - var(--tf-t-xxl-a)) * var(--tf-fluid)), calc(var(--tf-t-xxl-b) * 1rem));
+
+    /* ---- Headings: h4 = base ---- */
+    --tf-h4-a: var(--tf-heading-min);
+    --tf-h4-b: var(--tf-heading-max);
+    --tf-h3-a: calc(var(--tf-h4-a) * var(--tf-heading-ratio-min));
+    --tf-h3-b: calc(var(--tf-h4-b) * var(--tf-heading-ratio-max));
+    --tf-h2-a: calc(var(--tf-h3-a) * var(--tf-heading-ratio-min));
+    --tf-h2-b: calc(var(--tf-h3-b) * var(--tf-heading-ratio-max));
+    --tf-h1-a: calc(var(--tf-h2-a) * var(--tf-heading-ratio-min));
+    --tf-h1-b: calc(var(--tf-h2-b) * var(--tf-heading-ratio-max));
+
+    --h1: clamp(calc(var(--tf-h1-a) * 1rem), calc(var(--tf-h1-a) * 1rem + (var(--tf-h1-b) - var(--tf-h1-a)) * var(--tf-fluid)), calc(var(--tf-h1-b) * 1rem));
+    --h2: clamp(calc(var(--tf-h2-a) * 1rem), calc(var(--tf-h2-a) * 1rem + (var(--tf-h2-b) - var(--tf-h2-a)) * var(--tf-fluid)), calc(var(--tf-h2-b) * 1rem));
+    --h3: clamp(calc(var(--tf-h3-a) * 1rem), calc(var(--tf-h3-a) * 1rem + (var(--tf-h3-b) - var(--tf-h3-a)) * var(--tf-fluid)), calc(var(--tf-h3-b) * 1rem));
+    --h4: clamp(calc(var(--tf-h4-a) * 1rem), calc(var(--tf-h4-a) * 1rem + (var(--tf-h4-b) - var(--tf-h4-a)) * var(--tf-fluid)), calc(var(--tf-h4-b) * 1rem));
+    --h5: var(--text-s);
+    --h6: var(--text-xs);
+    --h1-max-width: 100%;
+
+    /* ---- Layout ---- */
+    --gutter: clamp(calc(var(--tf-gutter-min) * 1rem), calc(var(--tf-gutter-min) * 1rem + (var(--tf-gutter-max) - var(--tf-gutter-min)) * var(--tf-fluid)), calc(var(--tf-gutter-max) * 1rem));
+    --content-width-safe: min(var(--content-width), calc(100% - var(--gutter) * 2));
+    --width-xl: calc(var(--content-width) * 0.8);
+    --width-l: calc(var(--content-width) * 0.6);
+    --width-m: calc(var(--content-width) * 0.4);
+    --width-s: calc(var(--content-width) * 0.3);
+
+    --content-gap: var(--space-m);
+    --container-gap: var(--space-xl);
+    --grid-gap: var(--space-m);
+    --section-padding-block: var(--section-space-m);
+
+    --grid-1: repeat(1, minmax(0, 1fr));
+    --grid-2: repeat(2, minmax(0, 1fr));
+    --grid-3: repeat(3, minmax(0, 1fr));
+    --grid-4: repeat(4, minmax(0, 1fr));
+    --grid-5: repeat(5, minmax(0, 1fr));
+    --grid-6: repeat(6, minmax(0, 1fr));
+    --grid-1-2: minmax(0, 1fr) minmax(0, 2fr);
+    --grid-2-1: minmax(0, 2fr) minmax(0, 1fr);
+    --grid-1-3: minmax(0, 1fr) minmax(0, 3fr);
+    --grid-3-1: minmax(0, 3fr) minmax(0, 1fr);
+    --grid-2-3: minmax(0, 2fr) minmax(0, 3fr);
+    --grid-3-2: minmax(0, 3fr) minmax(0, 2fr);
+
+    --radius-m: var(--radius);
+    --radius-s: calc(var(--radius) * 0.5);
+    --radius-l: calc(var(--radius) * 2);
+    --radius-full: 999rem;
+
+    /* ---- Colour shades (OKLCH) ----
+       Light steps move lightness toward white by a fixed share and
+       reduce chroma, so tints never go neon. Dark steps scale lightness
+       down, so "dark" is always darker than the brand colour, whatever
+       the hue or starting lightness. */
+    --base-ultra-light: oklch(from var(--base) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --base-light: oklch(from var(--base) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --base-semi-light: oklch(from var(--base) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --base-semi-dark: oklch(from var(--base) calc(l * 0.85) c h);
+    --base-dark: oklch(from var(--base) calc(l * 0.7) c h);
+    --base-ultra-dark: oklch(from var(--base) calc(l * 0.45) calc(c * 0.8) h);
+    --base-hover: oklch(from var(--base) min(calc(l + 0.06), 1) c h);
+    --base-medium: var(--base);
+    --base-text: var(--white);
+    --base-trans-10: color-mix(in oklch, var(--base) 10%, transparent);
+    --base-trans-20: color-mix(in oklch, var(--base) 20%, transparent);
+    --base-trans-40: color-mix(in oklch, var(--base) 40%, transparent);
+    --base-trans-60: color-mix(in oklch, var(--base) 60%, transparent);
+    --base-trans-80: color-mix(in oklch, var(--base) 80%, transparent);
+
+    --accent-ultra-light: oklch(from var(--accent) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --accent-light: oklch(from var(--accent) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --accent-semi-light: oklch(from var(--accent) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --accent-semi-dark: oklch(from var(--accent) calc(l * 0.85) c h);
+    --accent-dark: oklch(from var(--accent) calc(l * 0.7) c h);
+    --accent-ultra-dark: oklch(from var(--accent) calc(l * 0.45) calc(c * 0.8) h);
+    --accent-hover: oklch(from var(--accent) min(calc(l + 0.06), 1) c h);
+    --accent-medium: var(--accent);
+    --accent-text: var(--white);
+    --accent-trans-10: color-mix(in oklch, var(--accent) 10%, transparent);
+    --accent-trans-20: color-mix(in oklch, var(--accent) 20%, transparent);
+    --accent-trans-40: color-mix(in oklch, var(--accent) 40%, transparent);
+    --accent-trans-60: color-mix(in oklch, var(--accent) 60%, transparent);
+    --accent-trans-80: color-mix(in oklch, var(--accent) 80%, transparent);
+
+    --secondary-ultra-light: oklch(from var(--secondary) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --secondary-light: oklch(from var(--secondary) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --secondary-semi-light: oklch(from var(--secondary) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --secondary-semi-dark: oklch(from var(--secondary) calc(l * 0.85) c h);
+    --secondary-dark: oklch(from var(--secondary) calc(l * 0.7) c h);
+    --secondary-ultra-dark: oklch(from var(--secondary) calc(l * 0.45) calc(c * 0.8) h);
+    --secondary-hover: oklch(from var(--secondary) min(calc(l + 0.06), 1) c h);
+    --secondary-medium: var(--secondary);
+    --secondary-text: var(--white);
+    --secondary-trans-10: color-mix(in oklch, var(--secondary) 10%, transparent);
+    --secondary-trans-20: color-mix(in oklch, var(--secondary) 20%, transparent);
+    --secondary-trans-40: color-mix(in oklch, var(--secondary) 40%, transparent);
+    --secondary-trans-60: color-mix(in oklch, var(--secondary) 60%, transparent);
+    --secondary-trans-80: color-mix(in oklch, var(--secondary) 80%, transparent);
+
+    --primary-ultra-light: oklch(from var(--primary) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --primary-light: oklch(from var(--primary) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --primary-semi-light: oklch(from var(--primary) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --primary-semi-dark: oklch(from var(--primary) calc(l * 0.85) c h);
+    --primary-dark: oklch(from var(--primary) calc(l * 0.7) c h);
+    --primary-ultra-dark: oklch(from var(--primary) calc(l * 0.45) calc(c * 0.8) h);
+    --primary-hover: oklch(from var(--primary) min(calc(l + 0.06), 1) c h);
+    --primary-medium: var(--primary);
+    --primary-text: var(--white);
+    --primary-trans-10: color-mix(in oklch, var(--primary) 10%, transparent);
+    --primary-trans-20: color-mix(in oklch, var(--primary) 20%, transparent);
+    --primary-trans-40: color-mix(in oklch, var(--primary) 40%, transparent);
+    --primary-trans-60: color-mix(in oklch, var(--primary) 60%, transparent);
+    --primary-trans-80: color-mix(in oklch, var(--primary) 80%, transparent);
+
+    --tertiary-ultra-light: oklch(from var(--tertiary) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --tertiary-light: oklch(from var(--tertiary) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --tertiary-semi-light: oklch(from var(--tertiary) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --tertiary-semi-dark: oklch(from var(--tertiary) calc(l * 0.85) c h);
+    --tertiary-dark: oklch(from var(--tertiary) calc(l * 0.7) c h);
+    --tertiary-ultra-dark: oklch(from var(--tertiary) calc(l * 0.45) calc(c * 0.8) h);
+    --tertiary-hover: oklch(from var(--tertiary) min(calc(l + 0.06), 1) c h);
+    --tertiary-medium: var(--tertiary);
+    --tertiary-text: var(--white);
+    --tertiary-trans-10: color-mix(in oklch, var(--tertiary) 10%, transparent);
+    --tertiary-trans-20: color-mix(in oklch, var(--tertiary) 20%, transparent);
+    --tertiary-trans-40: color-mix(in oklch, var(--tertiary) 40%, transparent);
+    --tertiary-trans-60: color-mix(in oklch, var(--tertiary) 60%, transparent);
+    --tertiary-trans-80: color-mix(in oklch, var(--tertiary) 80%, transparent);
+
+    --success-ultra-light: oklch(from var(--success) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --success-light: oklch(from var(--success) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --success-semi-light: oklch(from var(--success) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --success-semi-dark: oklch(from var(--success) calc(l * 0.85) c h);
+    --success-dark: oklch(from var(--success) calc(l * 0.7) c h);
+    --success-ultra-dark: oklch(from var(--success) calc(l * 0.45) calc(c * 0.8) h);
+    --success-hover: oklch(from var(--success) min(calc(l + 0.06), 1) c h);
+    --success-medium: var(--success);
+    --success-text: var(--white);
+    --success-trans-10: color-mix(in oklch, var(--success) 10%, transparent);
+    --success-trans-20: color-mix(in oklch, var(--success) 20%, transparent);
+    --success-trans-40: color-mix(in oklch, var(--success) 40%, transparent);
+    --success-trans-60: color-mix(in oklch, var(--success) 60%, transparent);
+    --success-trans-80: color-mix(in oklch, var(--success) 80%, transparent);
+
+    --warning-ultra-light: oklch(from var(--warning) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --warning-light: oklch(from var(--warning) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --warning-semi-light: oklch(from var(--warning) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --warning-semi-dark: oklch(from var(--warning) calc(l * 0.85) c h);
+    --warning-dark: oklch(from var(--warning) calc(l * 0.7) c h);
+    --warning-ultra-dark: oklch(from var(--warning) calc(l * 0.45) calc(c * 0.8) h);
+    --warning-hover: oklch(from var(--warning) min(calc(l + 0.06), 1) c h);
+    --warning-medium: var(--warning);
+    --warning-text: var(--white);
+    --warning-trans-10: color-mix(in oklch, var(--warning) 10%, transparent);
+    --warning-trans-20: color-mix(in oklch, var(--warning) 20%, transparent);
+    --warning-trans-40: color-mix(in oklch, var(--warning) 40%, transparent);
+    --warning-trans-60: color-mix(in oklch, var(--warning) 60%, transparent);
+    --warning-trans-80: color-mix(in oklch, var(--warning) 80%, transparent);
+
+    --danger-ultra-light: oklch(from var(--danger) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --danger-light: oklch(from var(--danger) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --danger-semi-light: oklch(from var(--danger) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --danger-semi-dark: oklch(from var(--danger) calc(l * 0.85) c h);
+    --danger-dark: oklch(from var(--danger) calc(l * 0.7) c h);
+    --danger-ultra-dark: oklch(from var(--danger) calc(l * 0.45) calc(c * 0.8) h);
+    --danger-hover: oklch(from var(--danger) min(calc(l + 0.06), 1) c h);
+    --danger-medium: var(--danger);
+    --danger-text: var(--white);
+    --danger-trans-10: color-mix(in oklch, var(--danger) 10%, transparent);
+    --danger-trans-20: color-mix(in oklch, var(--danger) 20%, transparent);
+    --danger-trans-40: color-mix(in oklch, var(--danger) 40%, transparent);
+    --danger-trans-60: color-mix(in oklch, var(--danger) 60%, transparent);
+    --danger-trans-80: color-mix(in oklch, var(--danger) 80%, transparent);
+
+    --info-ultra-light: oklch(from var(--info) calc(l + (1 - l) * 0.92) calc(c * 0.2) h);
+    --info-light: oklch(from var(--info) calc(l + (1 - l) * 0.75) calc(c * 0.4) h);
+    --info-semi-light: oklch(from var(--info) calc(l + (1 - l) * 0.45) calc(c * 0.7) h);
+    --info-semi-dark: oklch(from var(--info) calc(l * 0.85) c h);
+    --info-dark: oklch(from var(--info) calc(l * 0.7) c h);
+    --info-ultra-dark: oklch(from var(--info) calc(l * 0.45) calc(c * 0.8) h);
+    --info-hover: oklch(from var(--info) min(calc(l + 0.06), 1) c h);
+    --info-medium: var(--info);
+    --info-text: var(--white);
+    --info-trans-10: color-mix(in oklch, var(--info) 10%, transparent);
+    --info-trans-20: color-mix(in oklch, var(--info) 20%, transparent);
+    --info-trans-40: color-mix(in oklch, var(--info) 40%, transparent);
+    --info-trans-60: color-mix(in oklch, var(--info) 60%, transparent);
+    --info-trans-80: color-mix(in oklch, var(--info) 80%, transparent);
+
+    /* Neutral is greyscale, so tints use absolute lightness steps */
+    --neutral-ultra-light: oklch(from var(--neutral) 0.96 0 h);
+    --neutral-light: oklch(from var(--neutral) 0.89 0 h);
+    --neutral-semi-light: oklch(from var(--neutral) 0.73 0 h);
+    --neutral-semi-dark: oklch(from var(--neutral) 0.45 0 h);
+    --neutral-dark: oklch(from var(--neutral) 0.37 0 h);
+    --neutral-ultra-dark: oklch(from var(--neutral) 0.22 0 h);
+    --neutral-medium: var(--neutral);
+    --neutral-hover: var(--neutral-dark);
+    --neutral-text: var(--white);
+    --neutral-light-trans-10: color-mix(in oklch, var(--neutral-light) 10%, transparent);
+    --neutral-light-trans-20: color-mix(in oklch, var(--neutral-light) 20%, transparent);
+    --black-trans-10: color-mix(in oklch, var(--black) 10%, transparent);
+    --black-trans-20: color-mix(in oklch, var(--black) 20%, transparent);
+    --white-trans-10: color-mix(in oklch, var(--white) 10%, transparent);
+    --white-trans-20: color-mix(in oklch, var(--white) 20%, transparent);
+
+    /* Borders */
+    --border-width: 0.0625rem; /* 1px */
+    --border-color: var(--black-trans-20);
+    --border: var(--border-width) solid var(--border-color);
+
+    /* ---- Colour roles: the "set it in one place" layer ----
+       Swap these (and only these) for a dark theme. */
+    --text-dark: var(--black);
+    --text-light: var(--white);
+    --text-dark-muted: color-mix(in oklch, var(--text-dark) 80%, transparent);
+    --text-light-muted: color-mix(in oklch, var(--text-light) 80%, transparent);
+    --body-color: var(--text-dark);
+    --body-bg-color: var(--white);
+    --bg-dark: var(--base);
+    --bg-ultra-dark: var(--base-ultra-dark);
+    --bg-light: var(--secondary-light);
+    --bg-ultra-light: var(--secondary-ultra-light);
+    --bg-dark-text: var(--text-light);
+    --bg-ultra-dark-text: var(--text-light);
+    --link-color: currentColor;
+    --link-color-hover: currentColor;
+    --focus-color: var(--accent);
+
+    /* ---- Buttons ---- */
+    --btn-padding-block: 0.5em;
+    --btn-padding-inline: 1.25em;
+    --btn-line-height: 1;
+    --btn-font-weight: 600;
+    --btn-border-width: 0.09375rem; /* 1.5px */
+    --btn-radius: var(--radius);
+    --btn-gap: 0.625rem;
+
+    /* ---- Cards ---- */
+    --card-padding: var(--space-m);
+    --card-gap: calc(var(--space-m) / 2);
+    --card-radius: var(--radius);
+
+    /* ---- Rich text flow (.flow) ---- */
+    --paragraph-spacing: 1em;
+    --heading-spacing: 1.5em;
+    --flow-spacing: var(--paragraph-spacing);
+    --list-spacing: var(--paragraph-spacing);
+    --list-indent-spacing: 2em;
+    --list-item-spacing: 0.5em;
+    --nested-list-indent-spacing: 1em;
+
+    /* ---- Motion ---- */
+    --transition-duration: 0.3s;
+    --transition-timing: ease-in-out;
+    --transition-delay: 0s;
+    --transition: var(--transition-duration) var(--transition-timing) var(--transition-delay);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   3. DEFAULTS — the "set and forget" behaviour every site gets.
+      Low specificity throughout (:where) so anything you write wins.
+   ------------------------------------------------------------------------- */
+@layer tf.defaults {
+  html {
+    font-size: var(--root-font-size);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  :where(*, *::before, *::after) { box-sizing: border-box; }
+
+  :where([id]) { scroll-margin-top: var(--offset, 0); }
+
+  body {
+    margin: 0;
+    min-block-size: 100vh;
+    color: var(--body-color);
+    background-color: var(--body-bg-color);
+    font-family: var(--text-font-family);
+    font-size: var(--text-m);
+    line-height: var(--text-line-height);
+    text-wrap: pretty; /* fewer orphans in body copy */
+  }
+
+  :where(p, li) { line-height: var(--text-line-height); }
+
+  /* No default top/bottom margins on text: spacing comes from gaps and .flow */
+  :where(p, h1, h2, h3, h4, h5, h6, ul, ol, li) { margin-block: 0; }
+
+  :where(input, button, textarea, select) { font: inherit; }
+
+  :where(img) {
+    max-inline-size: 100%;
+    block-size: auto;
+    object-fit: var(--object-fit, cover);
+    object-position: var(--object-position, 50% 50%);
+    border-radius: var(--img-radius, var(--radius));
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--heading-font-family);
+    font-weight: var(--heading-font-weight);
+    line-height: var(--heading-line-height);
+    color: var(--heading-color, inherit);
+    text-wrap: balance; /* no orphans in headings */
+  }
+  :where(h1) { font-size: var(--h1); max-inline-size: var(--h1-max-width); }
+  :where(h2) { font-size: var(--h2); }
+  :where(h3) { font-size: var(--h3); }
+  :where(h4) { font-size: var(--h4); }
+  :where(h5) { font-size: var(--h5); }
+  :where(h6) { font-size: var(--h6); }
+
+  :where(a:not([class*="btn--"], .btn)) { color: var(--link-color); }
+  :where(a:not([class*="btn--"], .btn)):hover { color: var(--link-color-hover); }
+
+  :where(:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* Sections: vertical rhythm and gutters */
+  :where(section:not(section section)) {
+    padding-block: var(--section-padding-block);
+    padding-inline: var(--gutter);
+  }
+
+  :where([class*="col-"]) > * { break-inside: avoid; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(*, *::before, *::after) {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------
+   4. PATTERNS — opt-in by class.
+   ------------------------------------------------------------------------- */
+@layer tf.patterns {
+
+  /* --- Smart grid: column count follows the number of items ------------
+     Picks a layout with no orphan rows, based on how many items there are
+     and how much room the grid has:
+       2 items: 1 col > 2 cols
+       3 items: 1 col > 3 cols (never 2 + 1)
+       4 items: 1 col > 2x2 > 4 cols (never 3 + 1)
+       5-6: 1 col > 2 cols > 3 cols
+       7+: as many as fit at --grid-auto-min
+     Breakpoints are the grid's own width (container queries), not the
+     screen, so it behaves the same in a sidebar or full width. */
+  .grid-auto {
+    --tf-cols: 1;
+    --grid-auto-min: 16rem;
+    display: grid;
+    inline-size: 100%;
+    gap: var(--grid-gap);
+    grid-template-columns: repeat(var(--tf-cols), minmax(0, 1fr));
+  }
+  .grid-auto:has(> :nth-child(7)) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-auto-min)), 1fr));
+  }
+  @container tf-grid (min-width: 34rem) {
+    .grid-auto:has(> :nth-child(2):last-child),
+    .grid-auto:has(> :nth-child(4):last-child),
+    .grid-auto:has(> :nth-child(5):last-child),
+    .grid-auto:has(> :nth-child(6):last-child) { --tf-cols: 2; }
+  }
+  @container tf-grid (min-width: 50rem) {
+    .grid-auto:has(> :nth-child(3):last-child),
+    .grid-auto:has(> :nth-child(5):last-child),
+    .grid-auto:has(> :nth-child(6):last-child) { --tf-cols: 3; }
+  }
+  @container tf-grid (min-width: 68rem) {
+    .grid-auto:has(> :nth-child(4):last-child) { --tf-cols: 4; }
+  }
+  :where(:has(> .grid-auto)) { container: tf-grid / inline-size; }
+
+  /* --- Flow: spacing for rich text (blog posts, WYSIWYG blocks) ----------
+     Space goes between siblings only, so the first and last items never
+     add stray margins. Headings get more room above than paragraphs. */
+  .flow > * + * { margin-block: var(--flow-spacing) 0; }
+  .flow > * + p { margin-block: var(--paragraph-spacing) 0; }
+  .flow > * + :where(h1, h2, h3, h4, h5, h6) { margin-block: var(--heading-spacing) 0; }
+  .flow > :is(* + ul, * + ol) { margin-block: var(--list-spacing); }
+  .flow > :is(ul, ol) { padding-inline-start: var(--list-indent-spacing); }
+  .flow > :is(ul, ol) * + li { margin-block: var(--list-item-spacing) 0; }
+  .flow > :is(ul, ol) :is(ul, ol) {
+    margin-block: var(--list-item-spacing);
+    padding-inline-start: var(--nested-list-indent-spacing);
+  }
+
+  /* --- Clickable parent: the whole card is the link ---------------------
+     Put .clickable-parent on the main link. Its nearest card/parent becomes
+     the hit area; other links and buttons inside stay clickable. */
+  :where(:has(> .clickable-parent), :has(> * > .clickable-parent):is([class*="card"], article, li)) {
+    position: relative;
+  }
+  .clickable-parent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+  }
+  :where(:has(> .clickable-parent), :has(> * > .clickable-parent):is([class*="card"], article, li))
+    :where(a:not(.clickable-parent), button, input, select, textarea) {
+    position: relative;
+    z-index: 2;
+  }
+  .clickable-parent:focus-visible { outline: none; }
+  .clickable-parent:focus-visible::after {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* --- Card --------------------------------------------------------------- */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-gap);
+    padding: var(--card-padding);
+    border-radius: var(--card-radius);
+    background: var(--card-background, transparent);
+  }
+
+  /* --- Button ------------------------------------------------------------- */
+  .btn, [class*="btn--"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--btn-gap);
+    padding: var(--btn-padding-block) var(--btn-padding-inline);
+    font-size: var(--btn-font-size, inherit);
+    font-weight: var(--btn-font-weight);
+    line-height: var(--btn-line-height);
+    text-decoration: none;
+    color: var(--btn-text-color, var(--text-light));
+    background: var(--btn-background, var(--base));
+    border: var(--btn-border-width) solid var(--btn-border-color, var(--btn-background, var(--base)));
+    border-radius: var(--btn-radius);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border var(--transition), translate var(--transition);
+  }
+  .btn:hover, [class*="btn--"]:hover {
+    color: var(--btn-text-color-hover, var(--btn-text-color, var(--text-light)));
+    background: var(--btn-background-hover, var(--btn-background, var(--base)));
+    border-color: var(--btn-border-color-hover, var(--btn-background-hover, var(--btn-background, var(--base))));
+  }
+
+  /* --- Colour classes: .btn--x, .bg--x and .text--x for every colour ------
+     Text on buttons and backgrounds is picked for contrast (--x-text). */
+  .btn--base {
+    --btn-background: var(--base); --btn-background-hover: var(--base-hover);
+    --btn-text-color: var(--base-text); --btn-text-color-hover: var(--base-text);
+    --btn-border-color: var(--base); --btn-border-color-hover: var(--base-hover);
+    --btn-outline-color: var(--base-outline-text, var(--base));
+  }
+  .bg--base { background-color: var(--base); color: var(--base-text); --heading-color: var(--base-text); }
+  .text--base { color: var(--base); --heading-color: var(--base); }
+  .btn--primary {
+    --btn-background: var(--primary); --btn-background-hover: var(--primary-hover);
+    --btn-text-color: var(--primary-text); --btn-text-color-hover: var(--primary-text);
+    --btn-border-color: var(--primary); --btn-border-color-hover: var(--primary-hover);
+    --btn-outline-color: var(--primary-outline-text, var(--primary));
+  }
+  .bg--primary { background-color: var(--primary); color: var(--primary-text); --heading-color: var(--primary-text); }
+  .text--primary { color: var(--primary); --heading-color: var(--primary); }
+  .btn--secondary {
+    --btn-background: var(--secondary); --btn-background-hover: var(--secondary-hover);
+    --btn-text-color: var(--secondary-text); --btn-text-color-hover: var(--secondary-text);
+    --btn-border-color: var(--secondary); --btn-border-color-hover: var(--secondary-hover);
+    --btn-outline-color: var(--secondary-outline-text, var(--secondary));
+  }
+  .bg--secondary { background-color: var(--secondary); color: var(--secondary-text); --heading-color: var(--secondary-text); }
+  .text--secondary { color: var(--secondary); --heading-color: var(--secondary); }
+  .btn--tertiary {
+    --btn-background: var(--tertiary); --btn-background-hover: var(--tertiary-hover);
+    --btn-text-color: var(--tertiary-text); --btn-text-color-hover: var(--tertiary-text);
+    --btn-border-color: var(--tertiary); --btn-border-color-hover: var(--tertiary-hover);
+    --btn-outline-color: var(--tertiary-outline-text, var(--tertiary));
+  }
+  .bg--tertiary { background-color: var(--tertiary); color: var(--tertiary-text); --heading-color: var(--tertiary-text); }
+  .text--tertiary { color: var(--tertiary); --heading-color: var(--tertiary); }
+  .btn--accent {
+    --btn-background: var(--accent); --btn-background-hover: var(--accent-hover);
+    --btn-text-color: var(--accent-text); --btn-text-color-hover: var(--accent-text);
+    --btn-border-color: var(--accent); --btn-border-color-hover: var(--accent-hover);
+    --btn-outline-color: var(--accent-outline-text, var(--accent));
+  }
+  .bg--accent { background-color: var(--accent); color: var(--accent-text); --heading-color: var(--accent-text); }
+  .text--accent { color: var(--accent); --heading-color: var(--accent); }
+  .btn--neutral {
+    --btn-background: var(--neutral); --btn-background-hover: var(--neutral-hover);
+    --btn-text-color: var(--neutral-text); --btn-text-color-hover: var(--neutral-text);
+    --btn-border-color: var(--neutral); --btn-border-color-hover: var(--neutral-hover);
+    --btn-outline-color: var(--neutral-outline-text, var(--neutral));
+  }
+  .bg--neutral { background-color: var(--neutral); color: var(--neutral-text); --heading-color: var(--neutral-text); }
+  .text--neutral { color: var(--neutral); --heading-color: var(--neutral); }
+  .btn--success {
+    --btn-background: var(--success); --btn-background-hover: var(--success-hover);
+    --btn-text-color: var(--success-text); --btn-text-color-hover: var(--success-text);
+    --btn-border-color: var(--success); --btn-border-color-hover: var(--success-hover);
+    --btn-outline-color: var(--success-outline-text, var(--success));
+  }
+  .bg--success { background-color: var(--success); color: var(--success-text); --heading-color: var(--success-text); }
+  .text--success { color: var(--success); --heading-color: var(--success); }
+  .btn--warning {
+    --btn-background: var(--warning); --btn-background-hover: var(--warning-hover);
+    --btn-text-color: var(--warning-text); --btn-text-color-hover: var(--warning-text);
+    --btn-border-color: var(--warning); --btn-border-color-hover: var(--warning-hover);
+    --btn-outline-color: var(--warning-outline-text, var(--warning));
+  }
+  .bg--warning { background-color: var(--warning); color: var(--warning-text); --heading-color: var(--warning-text); }
+  .text--warning { color: var(--warning); --heading-color: var(--warning); }
+  .btn--danger {
+    --btn-background: var(--danger); --btn-background-hover: var(--danger-hover);
+    --btn-text-color: var(--danger-text); --btn-text-color-hover: var(--danger-text);
+    --btn-border-color: var(--danger); --btn-border-color-hover: var(--danger-hover);
+    --btn-outline-color: var(--danger-outline-text, var(--danger));
+  }
+  .bg--danger { background-color: var(--danger); color: var(--danger-text); --heading-color: var(--danger-text); }
+  .text--danger { color: var(--danger); --heading-color: var(--danger); }
+  .btn--info {
+    --btn-background: var(--info); --btn-background-hover: var(--info-hover);
+    --btn-text-color: var(--info-text); --btn-text-color-hover: var(--info-text);
+    --btn-border-color: var(--info); --btn-border-color-hover: var(--info-hover);
+    --btn-outline-color: var(--info-outline-text, var(--info));
+  }
+  .bg--info { background-color: var(--info); color: var(--info-text); --heading-color: var(--info-text); }
+  .text--info { color: var(--info); --heading-color: var(--info); }
+
+  /* Outline: add beside a colour, e.g. class="btn--secondary btn--outline" */
+  .btn--outline {
+    color: var(--btn-outline-color, currentColor);
+    background: transparent;
+    border-color: var(--btn-border-color, currentColor);
+  }
+  .btn--outline:hover {
+    color: var(--btn-text-color, var(--text-light));
+    background: var(--btn-background, var(--base));
+    border-color: var(--btn-border-color, var(--base));
+  }
+  .btn--s { --btn-font-size: var(--text-s); }
+  .btn--l { --btn-font-size: var(--text-l); }
+
+  /* --- Small utilities used across sites ---------------------------------- */
+  .list--none { list-style: none; padding: 0; margin: 0; }
+  .breakout--full {
+    inline-size: 100vw;
+    max-inline-size: none;
+    margin-inline: calc(50% - 50vw);
+  }
+  .skip-link {
+    position: absolute;
+    inset-inline-start: var(--space-s);
+    inset-block-start: var(--space-s);
+    z-index: 9999;
+    translate: 0 -200%;
+    padding: var(--space-xs) var(--space-s);
+    background: var(--white);
+    color: var(--black);
+  }
+  .skip-link:focus-visible { translate: 0 0; }
+  .visually-hidden {
+    position: absolute !important;
+    inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+
+  /* --- Contextual backgrounds -------------------------------------------- */
+  .bg--dark { background-color: var(--bg-dark); color: var(--bg-dark-text); --heading-color: var(--bg-dark-text); }
+  .bg--ultra-dark { background-color: var(--bg-ultra-dark); color: var(--bg-ultra-dark-text); --heading-color: var(--bg-ultra-dark-text); }
+  .bg--light { background-color: var(--bg-light); color: var(--text-dark); --heading-color: var(--text-dark); }
+  .bg--ultra-light { background-color: var(--bg-ultra-light); color: var(--text-dark); --heading-color: var(--text-dark); }
+}

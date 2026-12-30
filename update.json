@@ -1,0 +1,15 @@
+{
+  "name": "Trackside Framework",
+  "slug": "trackside-framework",
+  "version": "0.3.0",
+  "download_url": "https://github.com/tracksidedigital/trackside-framework/releases/download/0.3.0/trackside-framework.zip",
+  "homepage": "https://github.com/tracksidedigital/trackside-framework",
+  "requires": "6.4",
+  "requires_php": "7.4",
+  "tested": "6.9",
+  "author": "Trackside Digital Ltd",
+  "sections": {
+    "description": "Trackside's CSS framework: colours, fonts and spacing for each site.",
+    "changelog": "<p><strong>0.3.0</strong> New settings screen with a live preview. Updates from the Plugins screen. Exact shades for sites moving off ACSS.</p>"
+  }
+}

@@ -1,0 +1,107 @@
+/* =========================================================================
+   Trackside Framework — compat-acss.css — v0.3.0
+   ONLY for sites migrating off ACSS 3 / Frames. New builds don't load it.
+   Covers the ACSS and Frames names the audit found in use. Grow this file
+   per site audit; anything not listed here was not in use.
+   ========================================================================= */
+
+@layer tf.compat {
+  :root {
+    /* Frames variables */
+    --fr-card-gap: var(--card-gap);
+    --fr-card-padding: var(--card-padding);
+    --fr-content-gap: var(--content-gap);
+    --fr-container-gap: var(--container-gap);
+    --fr-hero-padding: var(--section-space-xl);
+  }
+
+  /* Button colour variants (ACSS names) */
+  .btn--accent {
+    --btn-background: var(--accent);
+    --btn-background-hover: var(--accent-hover);
+    --btn-text-color: var(--accent-ultra-light);
+    --btn-text-color-hover: var(--accent-ultra-light);
+    --btn-border-color: var(--accent);
+    --btn-border-color-hover: var(--accent-hover);
+  }
+  .btn--base {
+    --btn-background: var(--base);
+    --btn-background-hover: var(--base-hover);
+    --btn-text-color: var(--base-ultra-light);
+    --btn-text-color-hover: var(--base-ultra-light);
+    --btn-border-color: var(--base);
+    --btn-border-color-hover: var(--base-hover);
+  }
+  .btn--secondary {
+    --btn-background: var(--secondary);
+    --btn-background-hover: var(--secondary-hover);
+    --btn-text-color: var(--text-dark);
+    --btn-text-color-hover: var(--text-dark);
+    --btn-border-color: var(--secondary);
+    --btn-border-color-hover: var(--secondary-hover);
+  }
+
+  /* ACSS card framework (experimental, ON on Trackside): any class containing
+     "card" — except BEM children, wrappers, "cards" and "group" — becomes a
+     card. Mirrors ACSS 3.3.8 exactly, including its !important on display.
+     New sites use .card from core.css instead. */
+  :root {
+    --border-style: solid;
+    --card-padding: var(--space-m);
+    --card-gap: calc(var(--content-gap) / 2);
+    --card-border-width: var(--border-width);
+    --card-border-style: solid;
+    --card-radius: var(--radius);
+    --card-heading-size: var(--h3);
+    --card-text-size: var(--text-s);
+    --card-button-font-size: var(--text-s);
+    --card-line-height: 1.4;
+    --card-media-radius: var(--radius);
+    --card-media-object-fit: cover;
+  }
+  .card,
+  :is([class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"]))) {
+    --concentric-radius: calc(var(--card-radius) + var(--card-padding) / 2);
+    display: var(--card-display, flex) !important;
+    flex-direction: var(--card-flex-direction, column);
+    position: relative;
+    overflow: var(--card-overflow, clip);
+    background-clip: padding-box;
+    transition: var(--card-transition, var(--transition));
+    font-size: var(--card-text-size);
+    border-width: var(--card-border-width);
+    border-style: var(--card-border-style);
+    border-color: var(--card-border-color, transparent);
+    border-radius: var(--card-radius);
+    padding: var(--card-padding);
+    gap: var(--card-gap);
+    background: var(--card-background, var(--white));
+    color: var(--card-text-color, var(--text-dark));
+    line-height: var(--card-line-height, inherit);
+  }
+  .card:hover,
+  :is([class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"]))):hover {
+    background: var(--card-background-hover, var(--card-background, var(--white)));
+  }
+  :is(.card, [class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"])))
+    :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--card-heading-size);
+    color: var(--card-heading-color, var(--text-dark));
+  }
+  :is(.card, [class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"])))
+    :where(a):where(:not(h1 a, h2 a, h3 a, h4 a, h5 a, h6 a, [class*="btn--"])) {
+    color: var(--card-link-color, inherit); /* ACSS pointed at an empty --primary, i.e. inherit */
+  }
+  :is(.card, [class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"])))
+    :where([class*="btn--"]) {
+    --btn-font-size: var(--card-button-font-size);
+  }
+  :is(.card, [class*="card"]:where(:not([class*="__"], [class*="wrapper"], [class*="cards"], [class*="group"])))
+    :where([class*="__media"]) {
+    border-radius: var(--card-media-radius);
+    object-fit: var(--card-media-object-fit);
+  }
+
+  /* Frames lede paragraph */
+  :where(.fr-lede) { font-size: var(--text-l); }
+}
